@@ -16,16 +16,10 @@ jobs:
         os: [macos-latest, ubuntu-latest]
     runs-on: ${{ matrix.os }}
     steps:
+      # For a tap repository this action also links the checkout in as the tap.
       - uses: Homebrew/actions/setup-homebrew@main
-        with:
-          test-bot: false
       - name: Install and test
         run: |
-          tap="$(brew --repository)/Library/Taps/intentshell/homebrew-tap"
-          rm -rf "$tap"
-          git clone "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY" "$tap"
-          git -C "$tap" fetch origin "$GITHUB_REF"
-          git -C "$tap" checkout FETCH_HEAD
           brew trust --formula intentshell/tap/intentshell
           brew audit --strict --online intentshell/tap/intentshell
           brew install --build-from-source intentshell/tap/intentshell
